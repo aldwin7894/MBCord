@@ -12,6 +12,10 @@ module.exports = {
     overwrite: true,
     asar: true,
     icons: "icons/win/icon.ico",
+    ignore: [
+      /^\/out\b/,
+      /^\/src\b/,
+    ]
   },
   makers: [
     {
@@ -23,9 +27,6 @@ module.exports = {
         }
       }
     },
-    {
-      name: '@electron-forge/maker-zip'
-    }
   ],
   hooks: {
     packageAfterPrune: async (_config, buildPath) => {
@@ -36,7 +37,7 @@ module.exports = {
         'build',
         'node_gyp_bins'
       );
-      await fs.rm(gypPath, {recursive: true, force: true});
+      await fs.rm(gypPath, { recursive: true, force: true });
     }
   }
 }

@@ -644,21 +644,16 @@ let updateChecker;
 					Math.floor(session.PlayState.PositionTicks / 10000000),
 					'seconds'
 				);
-				const endTimestamp = startTimestamp.add(
+				const endTimestamp = session.NowPlayingItem.RunTimeTicks ? startTimestamp.add(
 					Math.ceil(session.NowPlayingItem.RunTimeTicks / 10000000),
 					'seconds'
-				);
+				) : null;
 
 				logger.debug(
-					`Time until media end: ${ endTimestamp.diff(
+					`Time until media end: ${ endTimestamp?.diff(
 						now
-					) }, been playing since: ${ startTimestamp.toISOString() }`
+					) ?? 'Unknown' }, been playing since: ${ startTimestamp.toISOString() }`
 				);
-
-				// setTimeout(
-				// 	setPresence,
-				// 	((endTimestamp.unix() - now.unix()) + 2) * 1000
-				// );
 
 				let largeImageKey = 'large';
 				if (NPItem?.SeriesId && NPItem.Type === 'Episode' && NPItem?.ParentIndexNumber !== 0) {
@@ -692,7 +687,7 @@ let updateChecker;
 					instance: false,
 					type: 3,
 					startTimestamp: session.PlayState.IsPaused ? pausedTimestamp.unix() : startTimestamp.unix(),
-					endTimestamp: session.PlayState.IsPaused ? undefined : endTimestamp.unix(),
+					endTimestamp: session.PlayState.IsPaused ? undefined : endTimestamp?.unix(),
 					statusDisplayType: DiscordRPC.StatusDisplayType.DETAILS,
 					...(buttons.length && { buttons })
 				};
@@ -816,6 +811,14 @@ let updateChecker;
 								...defaultProperties
 							});
 						}
+						break;
+					}
+					case 'TvChannel': {
+						rpc.user?.setActivity({
+							details: 'Watching Live TV',
+							state: `${ NPItem.Name } - ${ NPItem?.CurrentProgram?.Name || 'Unknown Program' }`,
+							...defaultProperties
+						});
 						break;
 					}
 					default:
