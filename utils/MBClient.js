@@ -37,10 +37,15 @@ class MBClient {
 	}
 
 	get headers() {
-		const headers = {};
+		const headers = {
+			Authorization: `MediaBrowser Device=${ this.deviceName }, DeviceId=${ this.deviceId }, Version=${ this.deviceVersion }, Client=${ this.deviceName }`
+		};
 
 		headers['User-Agent'] = `${ this.deviceName }/${ this.deviceVersion }`;
-		if (this.accessToken) headers['X-Emby-Token'] = this.accessToken;
+		if (this.accessToken) {
+			headers['X-Emby-Token'] = this.accessToken;
+			headers['Authorization'] += `, Token=${ this.accessToken }`;
+		}
 
 		return headers;
 	}
@@ -99,7 +104,7 @@ class MBClient {
 					},
 					json: true
 				},
-				(err, res) => {
+				(err, res, body) => {
 					if (err) return reject(err);
 					if (res.statusCode !== 204)
 						return reject(`Status: ${ res.statusCode } Reason: ${ JSON.stringify(body) }`);
@@ -290,9 +295,7 @@ class MBClient {
 			request.post(
 				`${ this.serverAddress }/Users/AuthenticateByName`,
 				{
-					headers: {
-						Authorization: `Emby Client=Other, Device=${ this.deviceName }, DeviceId=${ this.deviceId }, Version=${ this.deviceVersion }`
-					},
+					headers: this.headers,
 					body: {
 						Username: this.username,
 						Pw: this.password

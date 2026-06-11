@@ -721,10 +721,9 @@ let updateChecker;
 
 
 						PremiereDate = PremiereDate ? PremiereDate.substring(0, 4) : null;
-						ProductionYear = [ProductionYear, PremiereDate]
+						ProductionYear = [PremiereDate, ProductionYear]
 							.filter(Boolean)
 							.map(item => item.toString())
-							.sort((a, b) => b.localeCompare(a));
 						const year = ProductionYear.length ? `(${ ProductionYear[0] })` : '';
 
 						let seasonName = SeasonName.includes('Special')
