@@ -4,9 +4,9 @@
   "description": "An Emby/Jellyfin rich presence client for Discord",
   "main": "main.js",
   "scripts": {
-    "start": "electron-forge start",
-    "package": "electron-forge package",
-    "make": "electron-forge make",
+    "start": "node ./node_modules/@electron-forge/cli/dist/electron-forge.js start",
+    "package": "node ./node_modules/@electron-forge/cli/dist/electron-forge.js package",
+    "make": "node ./node_modules/@electron-forge/cli/dist/electron-forge.js make",
     "build": "node build-production.js",
     "build:mac": "electron-packager . MBCord --out=build --overwrite --asar --icon=icons/mac/icon.icns --platform=darwin --arch=x64",
     "build:win64": "electron-packager . MBCord --out=build --overwrite --asar --icon=icons/win/icon.ico --platform=win32 --arch=x64",
@@ -32,7 +32,7 @@
     "@electron-forge/maker-squirrel": "^7.11.1",
     "@electron-forge/maker-zip": "^7.11.1",
     "@electron-forge/plugin-auto-unpack-natives": "^7.11.1",
-    "electron": "^37.10.0",
+    "electron": "^45.8.2",
     "electron-installer-zip": "^0.1.2",
     "node-abi": "^4.24.0",
     "rimraf": "^6.1.0",
@@ -68,5 +68,9 @@
     "ignore": [
       "untildify"
     ]
-  }
+  },
+  "resolutions": {
+    "@electron-internal/extract-zip": "npm:extract-zip@^2.0.1"
+  },
+  "packageManager": "yarn@4.19.0"
 }

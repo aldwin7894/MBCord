@@ -13,13 +13,16 @@ module.exports = {
     asar: true,
     icons: "icons/win/icon.ico",
     ignore: [
+      /^\/\.yarn/,
+      /^\/\.git/,
       /^\/out\b/,
       /^\/src\b/,
-    ]
+    ],
   },
   makers: [
     {
       name: '@electron-forge/maker-deb',
+      platforms: ['linux'],
       config: {
         options: {
           maintainer: 'aldwin7894',

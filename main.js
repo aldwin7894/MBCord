@@ -25,6 +25,7 @@ const keytar = require('keytar');
 const StartupHandler = require('./utils/startupHandler');
 const MBClient = require('./utils/MBClient');
 const DiscordRPC = require('@xhayper/discord-rpc');
+const { IPCTransport } = require('@xhayper/discord-rpc/dist/transport/IPC');
 const UpdateChecker = require('./utils/updateChecker');
 const Logger = require('./utils/logger');
 const serverDiscoveryClient = require('./utils/serverDiscoveryClient');
@@ -69,7 +70,7 @@ let presenceUpdate;
 let connectRPCTimeout;
 let updateChecker;
 
-(async () => {
+void (async () => {
 	const oldConfigFile = path.join(app.getPath('userData'), 'config.json');
 	if (fs.existsSync(oldConfigFile)) fs.unlinkSync(oldConfigFile); // For security reasons we will delete the old config file as the new one will be encrypted, this one may contain sensitive information
 
@@ -518,7 +519,9 @@ let updateChecker;
 			if (!server) return logger.warn('No selected server');
 
 			rpc = new DiscordRPC.Client({
-				transport: 'ipc',
+				transport: {
+					type: IPCTransport,
+				},
 				clientId: clientIds[server.serverType]
 			});
 			rpc
@@ -726,9 +729,14 @@ let updateChecker;
 							.map(item => item.toString())
 						const year = ProductionYear.length ? `(${ ProductionYear[0] })` : '';
 
-						let seasonName = SeasonName.includes('Special')
-							? SeriesName
-							: SeasonName;
+						let seasonName = SeasonName;
+						const seasonRegex = /^Season \d+\b/i;
+						if (seasonRegex.test(seasonName)) {
+							seasonName = `${ SeriesName } - ${ seasonName }`;
+						} else if (seasonName.toLowerCase().includes('special')) {
+							seasonName = SeriesName;
+						}
+
 						seasonName = seasonName.replaceAll(/\(\d*\)/g, '').trim();
 						seasonName = seasonName.length + (year.length + 10) >= 128
 							? seasonName.substring(0, 128 - (year.length + 13)) + '...'
